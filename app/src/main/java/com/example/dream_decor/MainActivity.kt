@@ -92,9 +92,8 @@ class MainActivity : ComponentActivity() {
 
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Preview
 @Composable
-fun CoffeePage() {
+fun CoffeePage(navController: NavController) {
 
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     val imageHeight = screenHeight * 0.5f   // responsive height
@@ -175,9 +174,12 @@ fun CoffeePage() {
 
 
 
-        TopAppBar(title = {},
+        TopAppBar(
+            title = {},
             navigationIcon = {
-                IconButton(onClick = {}) {
+                IconButton(onClick = {
+                    navController.popBackStack()
+                }) {
                     Icon(
                         Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null
                     )
@@ -254,9 +256,7 @@ fun SizeItem(
 ) {
     Surface(
         modifier = Modifier
-            .background(
-                color = if (isSelected) Color(0xffFFF5EE) else Color.White
-            )
+
             .clickable(
                 interactionSource = remember { MutableInteractionSource() }, indication = null
             ) { onClick() }, shape = RoundedCornerShape(12.dp), border = BorderStroke(
@@ -378,7 +378,7 @@ fun SplashScreen(navController: NavController) {
 }
 
 @Composable
-fun HomePageUi() {
+fun HomePageUi(navController: NavController) {
     Column {
         CustomTopBar()
         Box(
@@ -390,7 +390,11 @@ fun HomePageUi() {
         }
         HorizontalBox()
         Spacer(modifier = Modifier.height(20.dp))
-        Homegrid()
+        Homegrid(
+            onItemClick = {
+                navController.navigate("coffiePage")
+            }
+        )
     }
 
 }
@@ -532,26 +536,46 @@ fun CustomTopBar() {
 
 @Composable
 fun Homegrid(
+    onItemClick: () -> Unit,
+
+
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        modifier = Modifier.padding(horizontal = 20.dp)
+
     ) {
         items(20) {
-            HomePage()
+            HomePage(onItemClick)
         }
     }
 
 }
 
+@Preview(showBackground = true)
 @Composable
-fun HomePage() {
+fun HomePagePreview() {
+    Homegrid(
+        onItemClick = {}   // empty lambda for preview
+    )
+}
+
+@Composable
+fun HomePage(
+    onItemClick: () -> Unit
+) {
 
     Column(
         modifier = Modifier
             .width(149.dp)
             .height(239.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() }, indication = null
+            ) {
+                onItemClick()
+            },
+        horizontalAlignment = Alignment.Start
+
 
     ) {
         Box(
@@ -574,38 +598,38 @@ fun HomePage() {
         Text(
             text = "Cappucino",
             modifier = Modifier
-                .padding(top = 4.dp)
+                .padding(top = 4.dp, start = 20.dp)
                 .fillMaxWidth(),
             fontSize = 17.sp,
-            color = Color.White,
+            color = Color(0xff2F2D2C),
             fontWeight = FontWeight.Normal,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Start
         )
         Text(
             text = "with Chocolate",
             modifier = Modifier
-                .padding(top = 4.dp)
+                .padding(top = 2.dp, start = 20.dp)
                 .fillMaxWidth(),
             fontSize = 12.sp,
             color = Color(0xff9B9B9B),
             fontWeight = FontWeight.Normal,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Start
         )
 
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(start = 16.dp)
         ) {
             Text(
                 "\$ 4.53",
                 modifier = Modifier,
                 fontSize = 18.sp,
-                color = Color(0xffffffff),
+                color = Color(0xff2F4B4E),
                 fontWeight = FontWeight.SemiBold,
             )
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(60.dp))
             Box(
                 modifier = Modifier
                     .padding(end = 2.dp)
@@ -638,8 +662,12 @@ fun AppNavigation() {
             SplashScreen(navController)
         }
         composable("home") {
-            HomePageUi()
+            HomePageUi(navController)
         }
+        composable("coffiePage") {
+            CoffeePage(navController)
+        }
+
     }
 }
 
